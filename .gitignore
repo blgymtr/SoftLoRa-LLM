@@ -1,0 +1,13 @@
+# Python / Virtualenv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

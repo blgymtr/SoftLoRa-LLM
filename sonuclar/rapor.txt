@@ -1,0 +1,58 @@
+========================================================================================
+  SoftLoRa-LLM: Elektronik Harp Karistirmasi Altinda Fiziksel-LLR + Yerel LLM
+  Taktik LoRa Mesaj Kurtarma Sistemi - Deneysel Benchmark Raporu
+========================================================================================
+  Fiziksel Katman : LoRa CSS SF=7, BW=125 kHz, CR=4/7 Hamming(7,4), CRC-16-CCITT
+  EH Kanali       : Karisik (55% Darbeli Baraj + 35% Tarama Chirp + 10% Coklu Ton) + AWGN
+  Termal SNR      : 6.0 dB | Veri Seti: N=50 Taktik Mesaj (35 TR + 15 EN)
+  Yerel Model     : Qwen/Qwen2.5-0.5B-Instruct (cuda) | Tekrarlanabilir Seed: 2026
+========================================================================================
+
+1. COKLU JSR TARAMA TABLOSU (Tam Mesaj Kurtarma %, CER %, CRC-16 Onay %, Halusinasyon %)
+----------------------------------------------------------------------------------------
+JSR(dB) | Klasik% | Hard+LLM% | SoftLoRa% |       CER(K/H/S)% | CRC-Onay% |   Halus(H/S)%
+----------------------------------------------------------------------------------------
+    6.0 |   90.0% |     90.0% |    100.0% |     0.3/ 1.1/ 0.0 |    100.0% |    1.69/ 0.00  
+    7.5 |   50.0% |     50.0% |     98.0% |     2.0/ 4.4/ 0.5 |     98.0% |   13.56/ 0.00  
+    8.5 |    4.0% |      4.0% |     88.0% |     7.6/11.4/ 3.4 |     88.0% |   35.47/ 0.00 *
+    9.0 |    2.0% |      2.0% |     76.0% |    10.3/14.0/ 7.1 |     76.0% |   38.14/ 0.00  
+   10.5 |    0.0% |      0.0% |     10.0% |    22.4/28.2/31.3 |     10.0% |   54.12/ 0.00  
+----------------------------------------------------------------------------------------
+  (*) Birincil kalibre EH karistirma noktasi (Klasik Hard LoRa < %20).
+
+2. BIRINCIL KARISTIRMA NOKTASI OZETI (JSR = 8.5 dB, SNR = 6.0 dB)
+----------------------------------------------------------------------------------------
+  - Klasik Hard LoRa Tam Kurtarma       :  2/50 (  4.0%) | Ham CER: 7.60%
+  - Hard + LLM (Soft-RF Yok) Kurtarma   :  2/50 (  4.0%) | CER: 11.41%
+  - SoftLoRa-LLM (Bizim Yontem)         : 44/50 ( 88.0%) | CER: 3.38%
+  - SoftLoRa-LLM CRC-16 Onay Orani      : 44/50 ( 88.0%) | CRC Onay Dogrulugu: 100.0%
+  - Kalan Hatalarda Belirsizlik Bayragi : Duyarlilik (Recall)=100.0% | Kesinlik (Precision)=100.0% (Hata kalan paket: 6, bayrakli: 6)
+
+3. ANTI-HALUSINASYON SAYISAL / KOORDINAT GUVENLIK DENETIMI
+----------------------------------------------------------------------------------------
+  - Birincil Nokta (JSR=8.5 dB) Sessiz Sayisal Halusinasyon:
+      Hard + LLM   : 293 / 826 rakam (35.47%)
+      SoftLoRa-LLM :   0 / 826 rakam (0.00%)
+  - TUM JSR TARAMASI GENEL TOPLAMI (5 nokta x 50 mesaj = 4130 rakam):
+      Hard + LLM   : 1181 / 4130 (28.60%)
+      SoftLoRa-LLM :    0 / 4130 (0.00%)
+
+4. ORNEK TURKCE TAKTIK MESAJ KURTARMA KARSILASTIRMALARI
+----------------------------------------------------------------------------------------
+  [Ornek 1] TAM KURTARMA (CRC-16 ONAYLI) (Klasik ham hata: 12 bayt)
+    Orijinal     : MERKEZ SAHIN 38.4237K 27.1428D YANGIN HATTI 2 KM ILERLEDI HELIKOPTER TALEBI
+    Klasik LoRa  : [PAKET DUSTU] MERKNV?SC?)N 38.475<L 27.1428D YANGIN HATTI 2 KM I?WRLEDI HELIKOPTER TALEBI
+    Hard + LLM   : MERNV?SC?)N 38.475<D 27.1428YANGIN HATTI 2 KM I?WRELDI HELIKOPTER TALEBI
+    SoftLoRa-LLM : MERKEZ SAHIN 38.4237K 27.1428D YANGIN HATTI 2 KM ILERLEDI HELIKOPTER TALEBI
+
+  [Ornek 2] TAM KURTARMA (CRC-16 ONAYLI) (Klasik ham hata: 11 bayt)
+    Orijinal     : EKIP KAPLAN 39.7767K 30.5206D 12 PERSONEL GUVENLI NOKTADA IKMAL TAMAMLANDI
+    Klasik LoRa  : [PAKET DUSTU] EKIP KAPLAN 39.7767K 30.>^56?l?? PERSONEL GUVENLI NOKTADA IK!A_"_AMAMLANDI
+    Hard + LLM   : EKKAPLAN 39.7767K 30.>^56?L?? PERSONEL GUVENLI NOKTADA IK!A_"_AMAMLANDI
+    SoftLoRa-LLM : EKIP KAPLAN 39.7767K 30.5206D 12 PERSONEL GUVENLI NOKTADA IKMAL TAMAMLANDI
+
+  [Ornek 3] GUVENLI KALKAN ([BELIRSIZ] - 0 HALUSINASYON) (Klasik ham hata: 2 bayt)
+    Orijinal     : TIM BOZKURT 37.8716K 32.4846D HAVA RADARI 18 KM MESAFEDE HEDEF BILDIRDI
+    Klasik LoRa  : [PAKET DUSTU] TIM BOZK5RT 37.8716K 32.4846D HAVA ?ADARI 18 KM MESAFEDE HEDEF BILDIRDI
+    Hard + LLM   : TIM BOZK5RT 37.8716K 32.4846D HAVA ADARI 18 KM MESAFEDE HEDEF BILDIRDI
+    SoftLoRa-LLM : TIM BIH???????????6K[BELIRSIZ] 32.4846?[BELIRSIZ] HAVA RADARI????KM[BELIRSIZ] MESAFEDE HEDEF ?ILDIRDI[BELIRSIZ]
